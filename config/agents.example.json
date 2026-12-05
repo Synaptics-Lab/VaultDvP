@@ -1,0 +1,12 @@
+{
+  "agents": [
+    {
+      "agentId": "agent-dvp-01",
+      "ownerAddress": "0x_OWNER_EVM_ADDRESS",
+      "caps": { "perTxNative": "0.5", "perDayNative": "2.0" },
+      "allowedOps": ["vault_deposit", "guarded_withdraw", "dvp_settle"],
+      "policyStatement": "VaultDvP demo agent: settle DvP deals and move vault funds within 0.5 HBAR per action and 2.0 HBAR per day.",
+      "policySignature": "0x_OWNER_PERSONAL_SIGN_OVER_STATEMENT"
+    }
+  ]
+}

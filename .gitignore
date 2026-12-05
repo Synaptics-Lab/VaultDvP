@@ -1,0 +1,9 @@
+node_modules/
+.env
+keys/
+state/
+artifacts/
+cache/
+typechain-types/
+*.log
+.DS_Store

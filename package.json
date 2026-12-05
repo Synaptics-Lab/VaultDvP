@@ -1,0 +1,25 @@
+{
+  "name": "vaultdvp",
+  "version": "1.0.0",
+  "description": "VaultDvP — post-quantum guarded agent settlement (CE-WOTS+ one-shot attestations, DvP/PvP) for ETHGlobal Agentic Markets",
+  "private": true,
+  "scripts": {
+    "compile": "hardhat compile",
+    "deploy": "node scripts/deploy.mjs",
+    "gate": "node src/server.mjs",
+    "demo": "node scripts/demo-agent.mjs"
+  },
+  "dependencies": {
+    "@bloxchain/contracts": "2.0.0",
+    "@bloxchain/sdk": "2.0.2",
+    "@hashgraph/sdk": "2.54.0",
+    "dotenv": "16.4.5",
+    "ethers": "6.13.4"
+  },
+  "devDependencies": {
+    "hardhat": "2.22.17"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}
