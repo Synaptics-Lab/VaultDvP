@@ -1,25 +1,36 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 export default function EnsDiscoveryPage() {
-  const [name, setName] = useState('');
+  const [name, setName] = useState('vaultdvp-agent.eth');
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
 
-  async function handleResolve(e) {
-    e.preventDefault();
-    if (!name.trim()) return;
+  async function resolveName(targetName) {
+    const query = String(targetName || '').trim();
+    if (!query) {
+      setResult({ ok: false, error: 'Please enter an ENS name (e.g. vaultdvp-agent.eth)' });
+      return;
+    }
     setLoading(true);
-    setResult(null);
     try {
-      const res = await fetch(`/api/ens?name=${encodeURIComponent(name.trim())}`);
+      const res = await fetch(`/api/ens?name=${encodeURIComponent(query)}`);
       setResult(await res.json());
     } catch (err) {
       setResult({ ok: false, error: err?.message || 'Resolution failed' });
     } finally {
       setLoading(false);
     }
+  }
+
+  useEffect(() => {
+    resolveName('vaultdvp-agent.eth');
+  }, []);
+
+  async function handleResolve(e) {
+    e.preventDefault();
+    await resolveName(name);
   }
 
   return (
@@ -41,8 +52,8 @@ export default function EnsDiscoveryPage() {
         />
         <button
           type="submit"
-          disabled={loading || !name.trim()}
-          className="rounded-md bg-black text-white px-4 py-2 text-sm disabled:opacity-50"
+          disabled={loading}
+          className="cursor-pointer rounded-md bg-black text-white px-4 py-2 text-sm hover:bg-neutral-800 disabled:opacity-50"
         >
           {loading ? 'Resolving...' : 'Resolve Live'}
         </button>
