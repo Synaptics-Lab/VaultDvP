@@ -261,6 +261,7 @@ async function handleFdc3StartPayment(req, res, body) {
       return json(res, 422, { ok: false, type: 'fdc3.paymentResult', status: 'refused', reason: 'attestation_replayed', standard: 'FINOS-FDC3-PR-2204' })
     }
     try {
+      const market = await getLiveHbarPrice()
       const out = await dispatch(fact.op, params, attestation)
       const result = {
         ok: true,
@@ -272,6 +273,7 @@ async function handleFdc3StartPayment(req, res, body) {
         agentId: fact.agentId,
         op: fact.op,
         wotsLeafRoot: attestation.wotsLeafRoot,
+        market,
         ...out,
         ts: Date.now(),
       }
@@ -283,6 +285,19 @@ async function handleFdc3StartPayment(req, res, body) {
       return json(res, 502, { ok: false, type: 'fdc3.paymentResult', status: 'failed', reason: 'dispatch_failed', detail, standard: 'FINOS-FDC3-PR-2204' })
     }
   })
+}
+
+async function getLiveHbarPrice() {
+  try {
+    const r = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=hedera-hashgraph&vs_currencies=usd', {
+      signal: AbortSignal.timeout(3000),
+    })
+    const j = await r.json()
+    const usd = j?.['hedera-hashgraph']?.usd
+    return typeof usd === 'number' ? { hbarUsd: usd, source: 'coingecko', ts: new Date().toISOString() } : { hbarUsd: null, source: 'unavailable' }
+  } catch {
+    return { hbarUsd: null, source: 'unavailable' }
+  }
 }
 
 const LEDGER_PATH = process.env.LEDGER_PATH || './state/ledger.json'
@@ -329,6 +344,12 @@ const server = createServer(async (req, res) => {
     }
     if (req.method === 'GET' && url.pathname === '/ledger') {
       return json(res, 200, { ok: true, hcs: hcsStatus(), ...readLedger() })
+    }
+    if (req.method === 'GET' && url.pathname === '/market') {
+      const market = await getLiveHbarPrice()
+      let onchain = null
+      try { onchain = await readState() } catch (e) { onchain = { error: e.message } }
+      return json(res, 200, { ok: true, market, onchain })
     }
     if (req.method !== 'POST') return json(res, 405, { ok: false, error: 'POST only' })
     const body = await readBody(req)

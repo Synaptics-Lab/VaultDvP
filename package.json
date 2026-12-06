@@ -1,6 +1,6 @@
 {
   "name": "vaultdvp",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "VaultDvP — post-quantum guarded agent settlement (CE-WOTS+ one-shot attestations, DvP/PvP) for ETHGlobal Agentic Markets",
   "private": true,
   "scripts": {
