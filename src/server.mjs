@@ -351,6 +351,33 @@ const server = createServer(async (req, res) => {
       try { onchain = await readState() } catch (e) { onchain = { error: e.message } }
       return json(res, 200, { ok: true, market, onchain })
     }
+    if (req.method === 'GET' && url.pathname === '/sentinel') {
+      const market = await getLiveHbarPrice()
+      const deploySentinel = existsSync('./state/sentinel.json') ? JSON.parse(readFileSync('./state/sentinel.json', 'utf8')) : null
+      const spot = market.hbarUsd || 0.05
+      const coverHbar = Number(url.searchParams.get('coverHbar') || '0.25')
+      const maxCapHbar = 0.5
+      const estGasHbar = 0.005
+      const guardians = [
+        { ens: 'vaultdvp-agent.eth', label: 'VaultDvP Primary', spreadBps: 120, bondHbar: 0.05, deadlineSec: 3600 },
+        { ens: 'swap.vaultdvp-agent.eth', label: 'SaucerSwap Guardian', spreadBps: 145, bondHbar: 0.08, deadlineSec: 1800 },
+        { ens: 'escrow.vaultdvp-agent.eth', label: 'DvP Sentinel', spreadBps: 180, bondHbar: 0.10, deadlineSec: 900 },
+      ].map((g) => {
+        const premiumHbar = Number((coverHbar * (g.spreadBps / 10000)).toFixed(6))
+        const capOk = coverHbar <= maxCapHbar
+        const profitable = premiumHbar > estGasHbar
+        return {
+          ...g,
+          coverHbar,
+          spotHbarUsd: spot,
+          premiumHbar,
+          estGasHbar,
+          accepted: capOk && profitable,
+          rejectionReason: !capOk ? 'cap_exceeded' : !profitable ? 'unprofitable_premium_below_gas' : null,
+        }
+      })
+      return json(res, 200, { ok: true, sentinel: deploySentinel, market, guardians })
+    }
     if (req.method !== 'POST') return json(res, 405, { ok: false, error: 'POST only' })
     const body = await readBody(req)
     if (url.pathname === '/preflight') return await handlePreflight(req, res, body)
