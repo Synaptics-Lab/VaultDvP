@@ -12,9 +12,9 @@
   "dependencies": {
     "@bloxchain/contracts": "2.0.0",
     "@bloxchain/sdk": "2.0.2",
-    "@hashgraph/sdk": "2.54.0",
+    "@hashgraph/sdk": "2.81.0",
     "dotenv": "16.4.5",
-    "ethers": "6.13.4"
+    "ethers": "6.17.0"
   },
   "devDependencies": {
     "hardhat": "2.22.17"
