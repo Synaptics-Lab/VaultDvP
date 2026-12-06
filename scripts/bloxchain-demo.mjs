@@ -80,12 +80,29 @@ async function main() {
   }
 
   // 1) ALLOWED ON-CHAIN ACTION: owner requests a time-locked broadcaster update via SecureOwnable
+  //    (If a prior request is still pending, cancel it first as owner so the demo is repeatable.)
   const ownable = new SecureOwnable(publicClient, ownerClient, predicted, sepolia);
-  const allowedRes = await ownable.updateBroadcasterRequest(
-    seller.account.address,
-    executor.account.address,
-    { from: owner.account.address }
-  );
+  let allowedRes;
+  try {
+    allowedRes = await ownable.updateBroadcasterRequest(
+      seller.account.address,
+      executor.account.address,
+      { from: owner.account.address }
+    );
+  } catch (err) {
+    if (!String(err?.message || '').includes('PendingSecureRequest')) throw err;
+    const pendingIds = await ownable.getPendingTransactions();
+    for (const id of pendingIds) {
+      const cancelRes = await ownable.updateBroadcasterCancellation(id, { from: owner.account.address });
+      await cancelRes.wait();
+      console.log('Cleared prior pending broadcaster request txId:', id.toString(), 'tx:', cancelRes.hash);
+    }
+    allowedRes = await ownable.updateBroadcasterRequest(
+      seller.account.address,
+      executor.account.address,
+      { from: owner.account.address }
+    );
+  }
   const allowedTxHash = allowedRes.hash;
   await allowedRes.wait();
   console.log('Allowed on-chain tx (updateBroadcasterRequest by owner):', allowedTxHash);
