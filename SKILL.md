@@ -21,7 +21,9 @@ description: >
 - **SaucerSwap V1 DeFi Swap:** `0x89b5b64509ced6f0392acffe93b0c27a732b49e781a534b46e1e3ab44762caaf` (`0.1 HBAR → ~5.537053 SAUCE`)
 - **FINOS FDC3 `StartPayment` (PR #2204):** `0x9dc9a141aea5f7b9b72c805c4184317ab1f32c558e4a283e6da092c03bf5a679` (`0.05 HBAR` deposit, HCS seq `19`)
 - **Bloxchain `BasicAccount` (Sepolia `11155111`):** `0x0AF4eA2a9e173D71b99fec602fB1fEa1025d7E40` (allowed `0x7d433315...`, rejected `0xdc6f4407...`)
-- **Gate Service:** `http://127.0.0.1:8787` (`npm run gate` in `/Users/abdulhome/Downloads/VaultDvP`) — routes: `/health`, `/preflight`, `/execute`, `/fdc3/startPayment`, `/ens`, `/bloxchain`, `/ledger`, `/ledger/record`
+- **Gate Service:** `http://127.0.0.1:8787` (local) / `http://127.0.0.1:18787` (`delta` `pm2` `vaultdvp-gate`) — routes: `/health`, `/preflight`, `/execute`, `/fdc3/startPayment`, `/ens`, `/bloxchain`, `/ledger`, `/ledger/record`
+- **Public 24/7 Live Demo (`/ens` + Agent UI):** `https://nvidia-tucson-boulevard-otherwise.trycloudflare.com/ens` (`delta` `pm2` `vaultdvp-web` `:13000` + `vaultdvp-tunnel`)
+- **Public GitHub Repo (`v1.0.0`):** `https://github.com/Synaptics-Lab/VaultDvP`
 
 ## 2. Antigravity MCP Tools (`src/mcp.mjs`)
 - `vaultdvp_health` — Read gate pubkey, HCS topic, and live on-chain `GuardedVault` / `DvPEscrow` state.
